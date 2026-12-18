@@ -68,7 +68,7 @@ export function DueDateField({ value, today, onType, onCommit, onPick }: Props) 
   const month =
     cursor !== null
       ? (monthOf(cursor) ?? anchor)
-      : shifted !== null && shifted.from === anchor
+      : shifted?.from === anchor
         ? shifted.month
         : anchor;
   const weeks = useMemo(() => monthWeeks(month), [month]);

@@ -473,7 +473,7 @@ export function useBoardState(): BoardState {
       canRedo: canRedo(open),
       // 入れ先の印は、指しているボードを開いているときだけ出します（ADR 0028）。
       captureColumn:
-        captureTarget !== null && captureTarget.boardId === open.board.id
+        captureTarget?.boardId === open.board.id
           ? captureTarget.columnId
           : null,
       windowTitle: titleOf(open.board.name),
@@ -701,7 +701,7 @@ export function useBoardState(): BoardState {
         return null;
       } catch (error: unknown) {
         const failure = asAppError(error);
-        if (failure !== null && failure.kind === "validation") return failure;
+        if (failure?.kind === "validation") return failure;
         setAlert(describeFailure(error));
         return failure;
       }

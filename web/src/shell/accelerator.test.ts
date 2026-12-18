@@ -5,6 +5,10 @@ import { formatAccelerator, matchesAccelerator, parseAccelerator } from "./accel
 type Flags = "ctrlKey" | "metaKey" | "shiftKey" | "altKey" | "isComposing";
 
 /// `KeyboardEvent` の代わり。node 環境なので、見ている形だけ作ります。
+/// `keyCode` は DOM の型では非推奨なので、`KeyboardEvent` の文脈の外で作って混ぜます
+/// （`isComposing` が見るのは `ime.ts` の形です）。
+const NOT_COMPOSING_KEY_CODE = { keyCode: 0 };
+
 function press(code: string, flags: Partial<Record<Flags, boolean>> = {}): KeyboardEvent {
   return {
     code,
@@ -13,7 +17,7 @@ function press(code: string, flags: Partial<Record<Flags, boolean>> = {}): Keybo
     shiftKey: false,
     altKey: false,
     isComposing: false,
-    keyCode: 0,
+    ...NOT_COMPOSING_KEY_CODE,
     ...flags,
   } as KeyboardEvent;
 }
