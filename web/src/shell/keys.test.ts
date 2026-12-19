@@ -8,11 +8,15 @@ import { describe, expect, it } from "vitest";
 
 import { targetOf, undoIntent } from "./keys";
 
+/// `keyCode` は DOM の型では非推奨なので、`KeyboardEvent` の文脈の外で作って混ぜます
+/// （`isComposing` が見るのは `ime.ts` の形です）。
+const NOT_COMPOSING_KEY_CODE = { keyCode: 0 };
+
 function press(init: Partial<KeyboardEvent>): KeyboardEvent {
   return {
     key: "z",
     isComposing: false,
-    keyCode: 0,
+    ...NOT_COMPOSING_KEY_CODE,
     ctrlKey: false,
     metaKey: false,
     altKey: false,
