@@ -1,6 +1,6 @@
 # Changelog
 
-## [v0.3.3](https://github.com/tokuhirom/ekanban/compare/v0.3.2...v0.3.3) - 2026-12-18
+## [v0.3.3](https://github.com/tokuhirom/ekanban/compare/v0.3.2...v0.3.3) - 2026-12-19
 
 ### 変更
 - Bump cross-spawn from 7.0.6 to 7.1.2 in /web by @dependabot[bot] in https://github.com/tokuhirom/ekanban/pull/210
@@ -8,6 +8,8 @@
 - Bump @vitest/mocker and vitest in /web by @dependabot[bot] in https://github.com/tokuhirom/ekanban/pull/208
 - Bump vite from 8.2.2 to 8.4.4 in /web by @dependabot[bot] in https://github.com/tokuhirom/ekanban/pull/212
 - Bump brace-expansion from 5.0.9 to 5.1.5 in /web by @dependabot[bot] in https://github.com/tokuhirom/ekanban/pull/215
+- Bump eslint / typescript-eslint and fix new lint errors by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/216
+- Bump minimatch, eslint and typescript-eslint in /web by @dependabot[bot] in https://github.com/tokuhirom/ekanban/pull/211
 
 ## [v0.3.2](https://github.com/tokuhirom/ekanban/compare/v0.3.1...v0.3.2) - 2026-09-10
 
