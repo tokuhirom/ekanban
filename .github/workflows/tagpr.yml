@@ -38,7 +38,9 @@ jobs:
 
       # .tagpr の postVersionCommand が cargo update を走らせるので、
       # Rust を用意しておきます。
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
 
       - uses: Songmu/tagpr@7ebae2dcc300132baa7cc9dd108c8923b07fc366 # v1.20.3
         env:
