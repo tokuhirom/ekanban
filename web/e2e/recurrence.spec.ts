@@ -68,6 +68,17 @@ test("繰り返しを作ると当日のカードが出て、翌日には入れ�
   await page.clock.setSystemTime(new Date(`${tomorrow}T04:00:30`));
   await page.clock.runFor(60_000);
 
+  // 題名は入れ替わる前後で同じなので、題名で待つと入れ替わりを待たずに
+  // 抜けてしまう。入れ替わったことは日付で待つ。
+  await expect
+    .poll(async () => {
+      const board = await storedBoard(page);
+      return board.columns
+        .flatMap((column) => column.cards)
+        .filter((each) => each.recurrenceId !== null)
+        .map((each) => each.occurrenceDate);
+    }, "今日のぶんに入れ替わっている")
+    .toEqual([tomorrow]);
   await expect.poll(() => recurringTitles(page)).toEqual(["メールを見る"]);
   const next = await storedBoard(page);
   const nextCard = next.columns
