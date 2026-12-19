@@ -243,18 +243,21 @@ jobs:
           sha256sum ekanban-* > SHA256SUMS.txt
           ls -l
 
-      - name: Upload to the release
+      # Immutable Releases が有効なので、公開済みの Release には成果物を足せない。
+      # tagpr は Release を作らず (.tagpr の release = false)、ここで下書きを作って
+      # 全部の成果物を付けてから、最後に一度だけ公開する。
+      # 失敗した実行が下書きを残していたら、消してから作り直す。
+      # 公開済みの Release が既にあるタグでは作成が失敗する (不変なので使い回さない)。
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.setup.outputs.tag }}
         run: |
           set -euo pipefail
-          # tagpr は自分で Release を作るので、既にあるなら消さずに足すだけにする。
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "$TAG の Release は既にあるので、成果物だけ足します"
-          else
-            echo "$TAG の Release を作ります"
-            gh release create "$TAG" --title "$TAG" --generate-notes
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)" = "true" ]; then
+            echo "$TAG の下書きが残っているので消して作り直します"
+            gh release delete "$TAG" --yes
           fi
-          gh release upload "$TAG" dist/* --clobber
+          gh release create "$TAG" --verify-tag --draft --title "$TAG" --generate-notes dist/*
+          gh release edit "$TAG" --draft=false

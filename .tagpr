@@ -15,3 +15,6 @@
 	# tagpr は *.lock を対象外にするので Cargo.lock は書き換わりません。
 	# Cargo.toml を上げたあとに、lock 側の ekanban の行を揃えます。
 	postVersionCommand = cargo update --workspace
+	# Release は release.yml が下書きで作り、成果物を全部付けてから公開します。
+	# Immutable Releases が有効なので、tagpr が先に公開すると成果物を足せません。
+	release = false

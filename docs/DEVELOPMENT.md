@@ -473,9 +473,9 @@ tagpr がリリース用の pull request を作る / 更新する
     ↓
 その pull request を merge
     ↓
-tagpr が Cargo.toml と Cargo.lock を上げ、タグを打ち、GitHub Release を作る
+tagpr が Cargo.toml と Cargo.lock を上げ、タグを打つ
     ↓
-tagpr.yml が release.yml を呼び、成果物を Release に足す
+tagpr.yml が release.yml を呼び、下書きの Release に成果物を全部付けてから公開する
 ```
 
 バージョンは semver です。上げ幅は merge した pull request のラベルで決まります。`major` が付いていれば major、`minor` なら minor、どちらも無ければ patch です。
@@ -494,6 +494,6 @@ Settings → Actions → General の「Allow GitHub Actions to create and approv
 
 `main` のルールセットが `Check and test` を必須にしているので、tagpr の pull request も CI を通ってから merge されます。
 
-tagpr は自分で GitHub Release を作ります。`release.yml` は、既にある Release には成果物を足すだけにしてあるので、上書きも二重作成も起きません。ただし Release が先にでき、ビルドが終わるまで数分は成果物が空になります。
+**Immutable Releases を有効にしています。** 公開済みの Release には成果物を足せず、タグも使い回せません。そのため tagpr には Release を作らせず(`.tagpr` の `release = false`)、`release.yml` の publish ジョブが下書きの Release を作り、3 つのプラットフォームの成果物と `SHA256SUMS.txt` を全部付けてから一度だけ公開します。ビルドが 1 つでも落ちれば公開されません。失敗した実行が残した下書きは、やり直したときに消して作り直します。公開済みの Release があるタグはやり直せないので、次のバージョンを出してください。
 
 ワークフローのアクションは [pinact](https://github.com/suzuki-shunsuke/pinact) でコミットハッシュに固定しています。バージョンを上げたら `pinact run` を掛け直してください。
