@@ -27,7 +27,9 @@ use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut as GlobalShortcut};
 pub enum ShortcutError {
     #[error("ショートカットとして読み取れません: {0}")]
     Unparsable(String),
-    #[error("修飾キーを 1 つ以上含めてください。修飾キーなしの割り当ては、ほかのアプリでそのキーが打てなくなります")]
+    #[error(
+        "修飾キーを 1 つ以上含めてください。修飾キーなしの割り当ては、ほかのアプリでそのキーが打てなくなります"
+    )]
     NoModifier,
     #[error("このキーはグローバルホットキーに使えません: {0}")]
     UnsupportedKey(String),

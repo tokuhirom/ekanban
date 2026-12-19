@@ -12,12 +12,12 @@
 
 use std::path::PathBuf;
 
+use ekanban_app::AppState;
 use ekanban_app::commands;
 use ekanban_app::commands::BoardDocument;
 use ekanban_app::error::{ErrorKind, Field};
 use ekanban_app::snapshot::{CaptureTarget, ThemePreference};
 use ekanban_app::state::Source;
-use ekanban_app::AppState;
 use ekanban_core::db::{Database, FilterState, WindowBoundsState};
 use ekanban_core::model::{
     Board, BoardId, CardEvent, CardEventKind, CardId, PreviousPolicy, Recurrence, Schedule,

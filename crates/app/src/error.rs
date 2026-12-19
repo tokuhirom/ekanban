@@ -142,7 +142,9 @@ fn board_detail(error: &BoardError) -> String {
         BoardError::EmptyCardTitle => "タイトルを入力してください".to_string(),
         BoardError::EmptyColumnName => "カラム名を入力してください".to_string(),
         BoardError::InvalidDueDate(value) => {
-            format!("期限「{value}」を日付として読めません。9/12、明日、金、+3 のように入力してください")
+            format!(
+                "期限「{value}」を日付として読めません。9/12、明日、金、+3 のように入力してください"
+            )
         }
         BoardError::EmptyTagName => "タグ名を入力してください".to_string(),
         BoardError::TagNotFound(tag_id) => {

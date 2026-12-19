@@ -50,12 +50,12 @@ pub fn save_document(
     events: Vec<ekanban_core::model::CardEvent>,
 ) -> Reply<commands::SavedBoard> {
     let saved = commands::save_document(&state, document, events)?;
-    if window.label() != crate::run::BOARD_WINDOW {
-        if let Err(error) = app.emit_to(crate::run::BOARD_WINDOW, events::BOARD_CHANGED, ()) {
-            ekanban_core::diagnostics::log(&format!(
-                "failed to tell the board about a change: {error}"
-            ));
-        }
+    if window.label() != crate::run::BOARD_WINDOW
+        && let Err(error) = app.emit_to(crate::run::BOARD_WINDOW, events::BOARD_CHANGED, ())
+    {
+        ekanban_core::diagnostics::log(&format!(
+            "failed to tell the board about a change: {error}"
+        ));
     }
     Ok(saved)
 }
