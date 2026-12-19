@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # tagpr が GITHUB_TOKEN で作ったリリース PR には pull_request が届かないので、
+  # tagpr.yml がこれで起動します。
+  workflow_dispatch:
 
 permissions:
   contents: read
