@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.5](https://github.com/tokuhirom/ekanban/compare/v0.3.4...v0.3.5) - 2026-12-19
+
+### 変更
+- Rust の edition を 2024 に上げる by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/222
+- Immutable Releases に対応したリリース手順に変更する by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/225
+
 ## [v0.3.4](https://github.com/tokuhirom/ekanban/compare/v0.3.3...v0.3.4) - 2026-12-19
 
 ### 変更
