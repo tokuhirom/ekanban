@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use chrono::{NaiveDate, Utc};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::model::{
     Board, BoardId, BoardSummary, Card, ChecklistItem, Column, ColumnId, NextIds, PreviousPolicy,
@@ -17,11 +17,11 @@ use crate::model::{
 pub use crate::store::{FilterState, StoredDocument, WindowBoundsState};
 
 use crate::store::{
-    board_scoped_id, StoreError, StoredCardEvent, BOARD_ID_NAMESPACE_SHIFT,
-    CAPTURE_BOARD_STATE_KEY, CAPTURE_COLUMN_STATE_KEY, DAY_BOUNDARY_HOUR_STATE_KEY,
-    DEFAULT_DAY_BOUNDARY_HOUR, FILTER_SEARCH_STATE_KEY, FILTER_TAG_STATE_KEY, LAST_BOARD_STATE_KEY,
-    NEXT_BOARD_STATE_KEY, QUICK_CAPTURE_SHORTCUT_STATE_KEY, SIDEBAR_COLLAPSED_STATE_KEY,
-    THEME_PREFERENCE_STATE_KEY, WINDOW_BOUNDS_STATE_KEY,
+    BOARD_ID_NAMESPACE_SHIFT, CAPTURE_BOARD_STATE_KEY, CAPTURE_COLUMN_STATE_KEY,
+    DAY_BOUNDARY_HOUR_STATE_KEY, DEFAULT_DAY_BOUNDARY_HOUR, FILTER_SEARCH_STATE_KEY,
+    FILTER_TAG_STATE_KEY, LAST_BOARD_STATE_KEY, NEXT_BOARD_STATE_KEY,
+    QUICK_CAPTURE_SHORTCUT_STATE_KEY, SIDEBAR_COLLAPSED_STATE_KEY, StoreError, StoredCardEvent,
+    THEME_PREFERENCE_STATE_KEY, WINDOW_BOUNDS_STATE_KEY, board_scoped_id,
 };
 
 const CURRENT_SCHEMA_VERSION: i64 = 15;
@@ -596,7 +596,8 @@ impl Database {
             "SELECT id, card_id, text, checked, position, created_at, updated_at
              FROM checklist_items WHERE card_id = ?1 ORDER BY position, id",
         )?;
-        let items = statement
+
+        statement
             .query_map(params![card_id], |row| {
                 Ok(ChecklistItem {
                     id: row.get(0)?,
@@ -609,8 +610,7 @@ impl Database {
                 })
             })?
             .collect::<Result<Vec<_>, _>>()
-            .map_err(StoreError::from);
-        items
+            .map_err(StoreError::from)
     }
 
     pub fn create_board(&mut self, name: impl Into<String>) -> Result<Board, StoreError> {
@@ -759,10 +759,10 @@ impl Database {
                 |row| row.get(0),
             )
             .optional()?;
-        if let (Some(expected), Some(current)) = (expected, current) {
-            if expected != current {
-                return Err(StoreError::Conflict { expected, current });
-            }
+        if let (Some(expected), Some(current)) = (expected, current)
+            && expected != current
+        {
+            return Err(StoreError::Conflict { expected, current });
         }
         let rev = current.map_or(0, |rev| rev + 1);
         transaction.execute(
@@ -1724,7 +1724,7 @@ fn now() -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use crate::store::{Store, BOARD_ID_NAMESPACE_SHIFT};
+    use crate::store::{BOARD_ID_NAMESPACE_SHIFT, Store};
 
     use chrono::NaiveDate;
     use rusqlite::Connection;
@@ -1732,12 +1732,11 @@ mod tests {
     use tempfile::tempdir;
 
     use super::{
-        board_scoped_id, params, save_board_snapshot, Database, FilterState, StoreError,
-        WindowBoundsState, CURRENT_SCHEMA_VERSION, DAY_BOUNDARY_HOUR_STATE_KEY,
-        DEFAULT_DAY_BOUNDARY_HOUR,
+        CURRENT_SCHEMA_VERSION, DAY_BOUNDARY_HOUR_STATE_KEY, DEFAULT_DAY_BOUNDARY_HOUR, Database,
+        FilterState, StoreError, WindowBoundsState, board_scoped_id, params, save_board_snapshot,
     };
-    use crate::model::{Board, CardEvent, CardEventKind, CardId, ChecklistItem, ColumnId, TagId};
     use crate::MAX_SAFE_JS_INTEGER;
+    use crate::model::{Board, CardEvent, CardEventKind, CardId, ChecklistItem, ColumnId, TagId};
 
     /// カードの入ったボードを持つデータベースを開く。
     ///
@@ -3037,10 +3036,12 @@ mod tests {
         database.save_board(&mut reloaded).unwrap();
         let restored = database.load_board().unwrap();
         assert!(restored.archived_cards.is_empty());
-        assert!(restored.columns[0]
-            .cards
-            .iter()
-            .any(|card| card.id == card_id));
+        assert!(
+            restored.columns[0]
+                .cards
+                .iter()
+                .any(|card| card.id == card_id)
+        );
     }
 
     /// チェック項目 1 つ。土台を組み立てるためだけのもの。

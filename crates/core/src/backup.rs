@@ -159,7 +159,7 @@ fn generations(directory: &Path, stem: &str) -> Result<Vec<(NaiveDate, PathBuf)>
 mod tests {
     use super::*;
 
-    use tempfile::{tempdir, TempDir};
+    use tempfile::{TempDir, tempdir};
 
     fn date(text: &str) -> NaiveDate {
         NaiveDate::parse_from_str(text, DATE_FORMAT).expect("the test date parses")

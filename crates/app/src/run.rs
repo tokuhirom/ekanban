@@ -33,16 +33,12 @@ pub fn run() {
     }
 
     let path = database_path();
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            if let Err(error) = std::fs::create_dir_all(parent) {
-                diagnostics::report_fatal(&format!(
-                    "failed to create {}: {error}",
-                    parent.display()
-                ));
-                return;
-            }
-        }
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+        && let Err(error) = std::fs::create_dir_all(parent)
+    {
+        diagnostics::report_fatal(&format!("failed to create {}: {error}", parent.display()));
+        return;
     }
 
     // データベースを開くより前に握る。開いてからでは `migrate` と `seed_if_empty`

@@ -16,7 +16,7 @@ use chrono::Local;
 use ekanban_core::diagnostics;
 use ekanban_core::model::{Board, BoardId, CardEvent, ColumnId, TagId};
 use ekanban_core::store::{
-    FilterState, Store, StoreError, StoredDocument, WindowBoundsState, DEFAULT_DAY_BOUNDARY_HOUR,
+    DEFAULT_DAY_BOUNDARY_HOUR, FilterState, Store, StoreError, StoredDocument, WindowBoundsState,
 };
 
 use ekanban_core::backup;

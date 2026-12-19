@@ -18,7 +18,7 @@ use tauri_plugin_global_shortcut::GlobalShortcutExt as _;
 use crate::commands;
 use crate::error::{AppError, ErrorKind};
 use crate::run::BOARD_WINDOW;
-use crate::shortcut::{platform_support, Shortcut};
+use crate::shortcut::{Shortcut, platform_support};
 use crate::snapshot::QuickCaptureStatus;
 use crate::state::AppState;
 
@@ -131,18 +131,18 @@ pub(crate) fn set<R: Runtime>(
         diagnostics::log(&format!("failed to release the old shortcut: {error}"));
     }
 
-    if let Some(shortcut) = shortcut.as_ref() {
-        if let Err(reason) = register(app, shortcut) {
-            // **外したものを戻します。** 設定は変更前のまま残るので（`docs/DESIGN.md`
-            // 「クイックキャプチャ」）、戻さなければ、保存されているのに次の起動まで
-            // 効かない割り当てができます。
-            register_saved(app, registration, previous.as_deref());
-            return Err(AppError::new(
-                ErrorKind::Shortcut,
-                "ショートカットを登録できませんでした",
-                reason,
-            ));
-        }
+    if let Some(shortcut) = shortcut.as_ref()
+        && let Err(reason) = register(app, shortcut)
+    {
+        // **外したものを戻します。** 設定は変更前のまま残るので（`docs/DESIGN.md`
+        // 「クイックキャプチャ」）、戻さなければ、保存されているのに次の起動まで
+        // 効かない割り当てができます。
+        register_saved(app, registration, previous.as_deref());
+        return Err(AppError::new(
+            ErrorKind::Shortcut,
+            "ショートカットを登録できませんでした",
+            reason,
+        ));
     }
 
     let stored = shortcut.as_ref().map(Shortcut::to_string);
@@ -197,10 +197,8 @@ pub(crate) fn close<R: Runtime>(app: &AppHandle<R>, focus_board: bool) {
     if let Some(window) = app.get_webview_window(CAPTURE_WINDOW) {
         let _ = window.close();
     }
-    if focus_board {
-        if let Some(board) = app.get_webview_window(BOARD_WINDOW) {
-            let _ = window_to_front(&board);
-        }
+    if focus_board && let Some(board) = app.get_webview_window(BOARD_WINDOW) {
+        let _ = window_to_front(&board);
     }
 }
 

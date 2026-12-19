@@ -104,12 +104,12 @@ pub(crate) fn restore<R: Runtime>(window: &WebviewWindow<R>, saved: Option<Windo
     )) {
         diagnostics::log(&format!("failed to restore the window size: {error}"));
     }
-    if on_a_display && restores_position_here() {
-        if let Err(error) =
+    if on_a_display
+        && restores_position_here()
+        && let Err(error) =
             window.set_position(LogicalPosition::new(f64::from(saved.x), f64::from(saved.y)))
-        {
-            diagnostics::log(&format!("failed to restore the window position: {error}"));
-        }
+    {
+        diagnostics::log(&format!("failed to restore the window position: {error}"));
     }
 }
 

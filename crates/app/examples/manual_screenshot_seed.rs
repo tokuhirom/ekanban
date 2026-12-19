@@ -49,11 +49,11 @@ fn main() {
     }
 
     let path = ekanban_core::database_path();
-    if let Err(error) = std::fs::remove_file(&path) {
-        if error.kind() != std::io::ErrorKind::NotFound {
-            eprintln!("{} を消せませんでした: {error}", path.display());
-            std::process::exit(1);
-        }
+    if let Err(error) = std::fs::remove_file(&path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        eprintln!("{} を消せませんでした: {error}", path.display());
+        std::process::exit(1);
     }
 
     // 空のデータベースを開くと、デモのボードが 1 つ入った状態で作られる。
