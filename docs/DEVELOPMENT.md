@@ -475,19 +475,17 @@ tagpr がリリース用の pull request を作る / 更新する
     ↓
 tagpr が Cargo.toml と Cargo.lock を上げ、タグを打ち、GitHub Release を作る
     ↓
-タグの push が release.yml を動かし、成果物を Release に足す
+tagpr.yml が release.yml を呼び、成果物を Release に足す
 ```
 
 バージョンは semver です。上げ幅は merge した pull request のラベルで決まります。`major` が付いていれば major、`minor` なら minor、どちらも無ければ patch です。
 
-**タグを打つのは GitHub App のインストールトークンです。** `GITHUB_TOKEN` で作られたイベントは他のワークフローを起動しないため、それだとタグを打っても `release.yml` が動きません。App のトークンにはその制限が掛からないので、タグがそのままリリースまで繋がります。次の 2 つがリポジトリに要ります。
+**GitHub App は使わず、`GITHUB_TOKEN` だけで動かしています。** `GITHUB_TOKEN` で作られたイベントは他のワークフローを起動しないので、その分を `tagpr.yml` が自分で補います。
 
-| 種類 | 名前 | 中身 |
-| --- | --- | --- |
-| Variable | `TAGPR_APP_ID` | GitHub App の App ID |
-| Secret | `TAGPR_APP_PRIVATE_KEY` | その App の秘密鍵 |
+- リリース用の pull request には `pull_request` イベントが届かず CI が走らないので、tagpr のあとに `ci.yml` をそのブランチに対して `workflow_dispatch` で起動します
+- タグの push でも `release.yml` が動かないので、tagpr がタグを打ったときは `release.yml` を `workflow_call` で呼びます
 
-App には Contents と Pull requests の write 権限が要ります。あわせて Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」を有効にしてください。無効のままだと tagpr がリリース用の pull request を作れません。
+Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」を有効にしてください。無効のままだと tagpr がリリース用の pull request を作れません。
 
 `.tagpr` で気をつけているところが 2 つあります。
 

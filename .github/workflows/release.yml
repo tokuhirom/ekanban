@@ -2,16 +2,23 @@ name: Release
 
 # タグを打つとビルドして GitHub Release に上げます。
 #
-# 入口は 2 つあります。
-#   push (tags)       tagpr が打ったタグと、手で `git push origin v0.1.0` したとき
+# 入口は 3 つあります。
+#   workflow_call     tagpr.yml がタグを打ったあとに呼びます
+#   push (tags)       手で `git push origin v0.1.0` したとき
 #   workflow_dispatch tag を渡すとそのタグで公開し、空ならビルドの確認だけします
 #
-# tagpr は GitHub App のインストールトークンでタグを打ちます。GITHUB_TOKEN と違い
-# App のトークンで作られたイベントは push を発火するので、tagpr のタグはそのまま
-# ここに届きます (tagpr.yml を見てください)。workflow_dispatch のほうは、手で
-# やり直したいときと、リリースを伴わないビルド確認のために残してあります。
+# tagpr は GITHUB_TOKEN でタグを打つので、そのタグの push ではここは発火しません。
+# 代わりに tagpr.yml が workflow_call で呼びます (tagpr.yml を見てください)。
+# workflow_dispatch のほうは、手でやり直したいときと、リリースを伴わない
+# ビルド確認のために残してあります。
 
 on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "公開するタグ (例: v0.1.0)"
+        required: true
+        type: string
   push:
     tags: ["v*"]
   workflow_dispatch:

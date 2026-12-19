@@ -3,13 +3,14 @@ name: tagpr
 # main に push されるたびに、次のリリース用の pull request を作り直します。
 # その pull request を merge すると tagpr がタグを打ち、GitHub Release を作ります。
 #
-# GITHUB_TOKEN ではなく GitHub App のインストールトークンを使うのは、
-# GITHUB_TOKEN で打ったタグが push イベントを発火しないからです。App の
-# トークンなら発火するので、タグがそのまま release.yml を動かします。
+# GitHub App は使わず、GITHUB_TOKEN だけで動かします。GITHUB_TOKEN で作った
+# イベントは他のワークフローを発火しないので、その 2 か所を自分で補います。
+#   - リリース PR では pull_request が発火せず CI が走らないので、
+#     ci.yml を workflow_dispatch でリリース PR のブランチに対して起動する
+#   - タグの push でも release.yml が発火しないので、tagpr がタグを打ったら
+#     release.yml をここから workflow_call で呼ぶ
 #
 # 要る設定 (リポジトリ側):
-#   vars.TAGPR_APP_ID          GitHub App の App ID
-#   secrets.TAGPR_APP_PRIVATE_KEY  その App の秘密鍵
 #   Settings → Actions → General の
 #   "Allow GitHub Actions to create and approve pull requests" を有効にする
 
@@ -21,25 +22,38 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   tagpr:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tagpr.outputs.tag }}
     steps:
-      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        id: app-token
-        with:
-          app-id: ${{ vars.TAGPR_APP_ID }}
-          private-key: ${{ secrets.TAGPR_APP_PRIVATE_KEY }}
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ steps.app-token.outputs.token }}
 
       # .tagpr の postVersionCommand が cargo update を走らせるので、
       # Rust を用意しておきます。
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Songmu/tagpr@7ebae2dcc300132baa7cc9dd108c8923b07fc366 # v1.20.3
+        id: tagpr
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GITHUB_TOKEN で作ったリリース PR では pull_request が発火しないので、
+      # CI をそのブランチに対して明示的に走らせます。
+      - name: Run CI on the release pull request
+        if: steps.tagpr.outputs.pull_request != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_REF: ${{ fromJSON(steps.tagpr.outputs.pull_request).head.ref }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+
+  # GITHUB_TOKEN で push したタグでは release.yml が発火しないので、ここから呼びます。
+  release:
+    needs: tagpr
+    if: needs.tagpr.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tagpr.outputs.tag }}
