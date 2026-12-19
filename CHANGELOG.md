@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.3.4](https://github.com/tokuhirom/ekanban/compare/v0.3.3...v0.3.4) - 2026-12-19
+
+### 変更
+- tagpr を GitHub App なしで動かす by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/219
+- 繰り返しの e2e テストの入れ替わり待ちの競合を直す by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/220
+- GitHub Actions を commit SHA で固定 by @tokuhirom in https://github.com/tokuhirom/ekanban/pull/218
+
 ## [v0.3.3](https://github.com/tokuhirom/ekanban/compare/v0.3.2...v0.3.3) - 2026-12-19
 
 ### 変更
